@@ -1,0 +1,8 @@
+# Vendored libraries are fetched on first build (see skills/concept-orbit-3d/scripts/build_visual.py)
+skills/concept-orbit-3d/assets/three.min.js
+skills/concept-orbit-3d/assets/OrbitControls.js
+# Local build output
+knowledge/
+.DS_Store
+__pycache__/
+*.pyc

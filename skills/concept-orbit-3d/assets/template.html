@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__ · 知识可视化</title>
+<style>
+:root{
+  --paper:#F4F1E9; --paper-2:#FBF9F4; --ink:#1B2A26; --ink-2:#46564F; --ink-3:#7E8A84;
+  --line:#DED8CA; --teal:#0E5A4E; --teal-2:#177565; --teal-soft:#E2EEE8; --amber:#C98A22; --coral:#C9583C;
+  --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,sans-serif;
+  --serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",Georgia,serif;
+  --mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased;min-height:100vh}
+button{font:inherit;color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+
+.top{padding:44px 0 26px}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font:600 11px/1 var(--mono);letter-spacing:.2em;color:var(--teal);text-transform:uppercase}
+.eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 4px rgba(14,90,78,.12)}
+.head-row{display:flex;align-items:flex-end;justify-content:space-between;gap:32px;margin-top:18px;flex-wrap:wrap}
+h1{font-family:var(--serif);font-weight:700;font-size:clamp(32px,4.4vw,50px);line-height:1.15;letter-spacing:-.01em;margin:0}
+.vintro{margin:0;max-width:480px;font-size:14.5px;line-height:1.8;color:var(--ink-2)}
+.subject{display:inline-flex;align-items:center;gap:8px;margin-top:18px;font-size:12.5px;color:var(--ink-2);border:1px solid var(--line);background:var(--paper-2);border-radius:999px;padding:6px 14px}
+.subject b{font-weight:600;color:var(--teal);letter-spacing:.08em;font-size:11px}
+
+main{padding-bottom:20px}
+.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.tab{display:flex;align-items:baseline;gap:9px;text-align:left;border:1px solid var(--line);background:var(--paper-2);border-radius:16px;padding:13px 16px;cursor:pointer;transition:transform .18s,border-color .18s,background .18s,color .18s,box-shadow .18s;line-height:1.3}
+.tab:hover{border-color:var(--teal-2);transform:translateY(-1px)}
+.tab .tno{font:600 11px var(--mono);letter-spacing:.08em;color:var(--ink-3)}
+.tab .tname{font-size:14.5px;font-weight:600}
+.tab.is-active{background:var(--teal);border-color:var(--teal);color:#fff;box-shadow:0 16px 30px -20px rgba(14,90,78,.9)}
+.tab.is-active .tno{color:#9FD9C8}
+
+.stage-card{position:relative}
+.stage{position:relative;height:clamp(520px,68vh,700px);border-radius:28px;overflow:hidden;border:1px solid rgba(20,60,50,.1);background:radial-gradient(120% 95% at 72% 18%, #F8FAF3 0%, #E9F0E6 46%, #D9E5D9 100%);box-shadow:0 1px 2px rgba(20,45,40,.05), 0 40px 70px -50px rgba(20,60,50,.55)}
+.stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:130px;background:linear-gradient(180deg,rgba(217,229,217,0),rgba(210,224,212,.5));pointer-events:none;z-index:0}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:none;z-index:1}
+#gl:active{cursor:grabbing}
+.labels{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:4}
+.leaders{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;overflow:visible}
+.leaders line{stroke:rgba(22,48,42,.38);stroke-width:1}
+.leaders circle{fill:rgba(22,48,42,.55)}
+.lbl{position:absolute;left:0;top:0;display:inline-block;white-space:nowrap;font-size:12.5px;line-height:1.25;font-weight:600;letter-spacing:.01em;padding:6px 11px;border-radius:999px;box-shadow:0 6px 16px -10px rgba(10,35,30,.55);will-change:transform}
+.lbl-teal{background:#0E5A4E;color:#F4F8F3}
+.lbl-amber{background:#E0A23A;color:#2A1C04}
+.lbl-light{background:rgba(253,252,247,.96);color:#1E2E29;border:1px solid rgba(20,60,50,.14)}
+.lbl-coral{background:#C9583C;color:#fff}
+.lbl-plain{background:rgba(253,252,247,.82);color:var(--ink-2);font-weight:500;border:1px solid rgba(20,60,50,.1);box-shadow:none}
+
+.stage-copy{position:absolute;left:0;top:0;padding:36px 36px 0;max-width:min(420px,46%);pointer-events:none;z-index:5}
+.scale{font:600 11.5px var(--mono);letter-spacing:.22em;color:var(--teal);text-transform:uppercase}
+.stage-copy h2{font-family:var(--serif);font-size:clamp(26px,3.2vw,38px);line-height:1.22;letter-spacing:-.005em;margin:12px 0 10px}
+.stage-copy p{margin:0;font-size:14.5px;line-height:1.8;color:var(--ink-2)}
+.caption{position:absolute;left:32px;bottom:26px;font-size:12px;line-height:1.4;color:var(--ink-2);background:rgba(253,252,247,.78);border:1px solid rgba(20,60,50,.1);border-radius:10px;padding:7px 12px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:5;pointer-events:none;max-width:60%}
+.stage-tools{position:absolute;right:22px;bottom:20px;display:flex;gap:8px;z-index:6}
+.stage-tools button{height:38px;min-width:38px;padding:0 13px;border-radius:12px;border:1px solid rgba(20,60,50,.14);background:rgba(253,252,247,.9);font-size:13.5px;font-weight:600;color:var(--ink);cursor:pointer;transition:background .16s,border-color .16s;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.stage-tools button:hover{background:#fff;border-color:var(--teal-2)}
+.stage-tools button.is-off{color:var(--ink-3);font-weight:500}
+.fallback{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:40px;text-align:center;color:var(--ink-2);font-size:14px;z-index:2}
+.stage.no-gl .fallback{display:flex}
+
+.under{display:flex;justify-content:space-between;align-items:flex-start;gap:28px;padding:18px 6px 0;flex-wrap:wrap}
+.notes{flex:1 1 420px;min-width:260px}
+.notes .k{font:600 11px var(--mono);letter-spacing:.16em;color:var(--ink-3);margin-bottom:6px}
+.notes ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 22px}
+.notes li{font-size:13.5px;line-height:1.65;color:var(--ink-2);display:flex;gap:8px;align-items:baseline}
+.notes li b{font:600 10.5px var(--mono);color:var(--teal);letter-spacing:.06em}
+.navbtns{display:flex;gap:8px;flex:none}
+.navbtns button{border:1px solid var(--line);background:var(--paper-2);border-radius:999px;padding:9px 16px;font-size:13.5px;font-weight:600;cursor:pointer;transition:border-color .16s,background .16s}
+.navbtns button:hover:not(:disabled){border-color:var(--teal-2);background:#fff}
+.navbtns button:disabled{opacity:.35;cursor:default}
+
+footer{margin-top:30px;border-top:1px solid var(--line);padding:22px 0 38px}
+.foot{display:flex;justify-content:space-between;gap:10px 20px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-3)}
+.foot code{font:12px var(--mono);background:#fff;border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+
+@media (max-width:820px){
+  .wrap{padding:0 18px}
+  .top{padding:32px 0 20px}
+  .head-row{gap:14px}
+  .vintro{max-width:none}
+  .tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stage{height:clamp(520px,72vh,660px);border-radius:22px}
+  .stage-copy{padding:24px 22px 0;max-width:78%}
+  .stage-copy h2{font-size:26px;margin:8px 0 6px}
+  .stage-copy p{font-size:13.5px;line-height:1.7}
+  .caption{left:14px;bottom:14px;max-width:calc(100% - 214px);font-size:10.5px;line-height:1.45;padding:6px 9px;border-radius:8px}
+  .stage-tools{right:14px;bottom:16px}
+  .lbl{font-size:11.5px;padding:5px 9px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>知识可视化 · VISUAL EXPLAINER</div>
+    <div class="head-row">
+      <h1 id="vTitle"></h1>
+      <p class="vintro" id="vIntro"></p>
+    </div>
+    <div class="subject"><b>主题</b><span id="vSubject"></span></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="tabs" id="tabs" role="tablist" aria-label="分幕"></div>
+  <section class="stage-card">
+    <div class="stage" id="stage">
+      <canvas id="gl" aria-label="三维交互示意：拖动旋转，滚轮缩放"></canvas>
+      <svg class="leaders" id="leaders" aria-hidden="true"></svg>
+      <div class="labels" id="labels" aria-hidden="true"></div>
+      <div class="stage-copy">
+        <div class="scale" id="sScale"></div>
+        <h2 id="sTitle"></h2>
+        <p id="sLead"></p>
+      </div>
+      <div class="caption" id="sCaption"></div>
+      <div class="stage-tools">
+        <button type="button" id="zoomOut" title="缩小" aria-label="缩小">−</button>
+        <button type="button" id="zoomIn" title="放大" aria-label="放大">+</button>
+        <button type="button" id="toggleLabels" title="显示或隐藏标签">标签：开</button>
+      </div>
+      <div class="fallback" id="fallback">当前环境无法创建 WebGL 画布，三维场景无法显示。请换用桌面浏览器（Safari / Chrome / Edge）打开本文件。</div>
+    </div>
+    <div class="under">
+      <div class="notes">
+        <div class="k">看这一屏，抓住三件事</div>
+        <ul id="sNotes"></ul>
+      </div>
+      <div class="navbtns">
+        <button type="button" id="prevBtn">← 上一幕</button>
+        <button type="button" id="nextBtn">下一幕 →</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>知识可视化 · 由 <code>concept-orbit-3d</code> 生成 · 单文件离线可用</span>
+    <span>拖动旋转 · 滚轮缩放 · ← → 切换分幕</span>
+  </div>
+</footer>
+
+<script>/*__THREE__*/</script>
+<script>/*__ORBIT__*/</script>
+<script>
+/*__VISUAL__*/
+</script>
+<script>
+(function () {
+  'use strict';
+  var VISUAL = window.VISUAL;
+  var stage = document.getElementById('stage');
+  var canvas = document.getElementById('gl');
+  if (!VISUAL || !VISUAL.scenes || !VISUAL.scenes.length) {
+    document.getElementById('sTitle').textContent = '缺少场景数据';
+    document.getElementById('sLead').textContent = '请用 build_visual.py 构建，并确认 scene.js 中定义了 window.VISUAL。';
+    return;
+  }
+
+  var PALETTE = {
+    teal: '#0E6B5C', green: '#5C9A7E', mint: '#A9D2BD', sage: '#C9DED0', amber: '#E0A23A', orange: '#D9822B',
+    coral: '#D2644A', red: '#C2453E', blue: '#3F6FA3', sky: '#7FB2D9', indigo: '#4B4E8C', purple: '#7B5EA7',
+    ink: '#22302C', slate: '#5F6E69', gray: '#9AA5A0', silver: '#CBD3CF', sand: '#DCCBA8', cream: '#F2ECDD',
+    white: '#F7F4EC', gold: '#D4A64A', brown: '#8A6A4A'
+  };
+  var SANS = '"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif';
+
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function col(c, fallback) {
+    if (typeof c === 'number') return c;
+    if (typeof c === 'string') {
+      if (c.charAt(0) === '#') return c;
+      if (PALETTE[c]) return PALETTE[c];
+    }
+    return fallback || PALETTE.teal;
+  }
+
+  var labelsLayer = document.getElementById('labels');
+  var leadersSvg = document.getElementById('leaders');
+  var tabsEl = document.getElementById('tabs');
+  var notesEl = document.getElementById('sNotes');
+
+  var renderer, camera, controls, scene3, clock;
+  var built = [];
+  var current = -1;
+  var labelsOn = true;
+  var stageW = 800, stageH = 600;
+  var tmpV = null, tmpW = null;
+
+  /* ------------------------------------------------------------------ *
+   *  场景构建器 g：给 scene.js 用的几何/标签/动画 API
+   * ------------------------------------------------------------------ */
+  function makeG(root) {
+    var THREE = window.THREE;
+    var labels = [], anims = [];
+
+    function finish(geo, o) {
+      o = o || {};
+      var m = { color: new THREE.Color(col(o.color)), roughness: o.rough == null ? 0.55 : o.rough, metalness: o.metal == null ? 0.04 : o.metal };
+      if (o.opacity != null && o.opacity < 1) { m.transparent = true; m.opacity = o.opacity; m.depthWrite = false; }
+      if (o.flat) m.flatShading = true;
+      if (o.emissive) { m.emissive = new THREE.Color(col(o.emissive)); m.emissiveIntensity = o.emissiveIntensity == null ? 0.35 : o.emissiveIntensity; }
+      var mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial(m));
+      if (o.at) mesh.position.set(o.at[0], o.at[1], o.at[2]);
+      if (o.rot) mesh.rotation.set(o.rot[0], o.rot[1], o.rot[2]);
+      if (o.scale) { if (typeof o.scale === 'number') mesh.scale.setScalar(o.scale); else mesh.scale.set(o.scale[0], o.scale[1], o.scale[2]); }
+      if (o.name) mesh.name = o.name;
+      (o.parent || root).add(mesh);
+      return mesh;
+    }
+
+    var g = {
+      THREE: THREE,
+      palette: PALETTE,
+      root: root,
+      color: function (c, fb) { return col(c, fb); },
+
+      group: function (at, parent) {
+        var grp = new THREE.Group();
+        if (at) grp.position.set(at[0], at[1], at[2]);
+        (parent || root).add(grp);
+        return grp;
+      },
+
+      sphere: function (o) {
+        o = o || {};
+        var seg = o.seg || 24;
+        return finish(new THREE.SphereGeometry(o.r == null ? 0.3 : o.r, seg, Math.max(12, Math.round(seg * 0.75))), o);
+      },
+
+      cyl: function (o) {
+        o = o || {};
+        var rt = o.rTop == null ? (o.r == null ? 0.1 : o.r) : o.rTop;
+        var rb = o.rBot == null ? (o.r == null ? 0.1 : o.r) : o.rBot;
+        return finish(new THREE.CylinderGeometry(rt, rb, o.h == null ? 1 : o.h, o.seg || 20, 1, !!o.open), o);
+      },
+
+      box: function (o) {
+        o = o || {};
+        return finish(new THREE.BoxGeometry(o.w == null ? 1 : o.w, o.h == null ? 1 : o.h, o.d == null ? 1 : o.d), o);
+      },
+
+      cone: function (o) {
+        o = o || {};
+        return finish(new THREE.ConeGeometry(o.r == null ? 0.3 : o.r, o.h == null ? 0.8 : o.h, o.seg || 22, 1, !!o.open), o);
+      },
+
+      torus: function (o) {
+        o = o || {};
+        return finish(new THREE.TorusGeometry(o.r == null ? 0.5 : o.r, o.tube == null ? 0.1 : o.tube, o.rseg || 14, o.tseg || 48, o.arc == null ? Math.PI * 2 : o.arc), o);
+      },
+
+      tube: function (o) {
+        o = o || {};
+        var pts = (o.points || []).map(function (p) { return new THREE.Vector3(p[0], p[1], p[2]); });
+        if (pts.length < 2) return null;
+        var curve = new THREE.CatmullRomCurve3(pts, !!o.closed, 'catmullrom', o.tension == null ? 0.5 : o.tension);
+        return finish(new THREE.TubeGeometry(curve, o.tseg || 64, o.r == null ? 0.05 : o.r, o.rseg || 10, !!o.closed), o);
+      },
+
+      rod: function (a, b, r, o) {
+        o = o || {};
+        var va = new THREE.Vector3(a[0], a[1], a[2]), vb = new THREE.Vector3(b[0], b[1], b[2]);
+        var dir = vb.clone().sub(va);
+        var len = dir.length();
+        if (len < 1e-6) return null;
+        var opts = {};
+        for (var k in o) { if (Object.prototype.hasOwnProperty.call(o, k)) opts[k] = o[k]; }
+        opts.at = null; opts.rot = null;
+        var mesh = finish(new THREE.CylinderGeometry(r, r, len, o.seg || 10), opts);
+        mesh.position.copy(va).add(vb).multiplyScalar(0.5);
+        mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+        return mesh;
+      },
+
+      helix: function (o) {
+        o = o || {};
+        var turns = o.turns == null ? 1 : o.turns, pitch = o.pitch == null ? 0.4 : o.pitch, radius = o.radius == null ? 0.4 : o.radius;
+        var steps = o.steps || Math.max(40, Math.round(turns * 26));
+        var pts = [];
+        for (var i = 0; i <= steps; i++) {
+          var tt = i / steps, ang = tt * turns * Math.PI * 2;
+          pts.push([Math.cos(ang) * radius, (tt - 0.5) * turns * pitch, Math.sin(ang) * radius]);
+        }
+        var opts = {};
+        for (var k in o) { if (Object.prototype.hasOwnProperty.call(o, k)) opts[k] = o[k]; }
+        opts.points = pts; opts.closed = false;
+        return g.tube(opts);
+      },
+
+      lathe: function (o) {
+        o = o || {};
+        var pts = (o.points || []).map(function (p) { return new THREE.Vector2(Math.max(0.0001, p[0]), p[1]); });
+        return finish(new THREE.LatheGeometry(pts, o.seg || 36), o);
+      },
+
+      plane: function (o) {
+        o = o || {};
+        return finish(new THREE.PlaneGeometry(o.w == null ? 1 : o.w, o.h == null ? 1 : o.h, o.wseg || 1, o.hseg || 1), o);
+      },
+
+      contactShadow: function (o) {
+        o = o || {};
+        var c = document.createElement('canvas'); c.width = 256; c.height = 256;
+        var x = c.getContext('2d');
+        var op = o.opacity == null ? 0.26 : o.opacity;
+        var grd = x.createRadialGradient(128, 128, 8, 128, 128, 126);
+        grd.addColorStop(0, 'rgba(18,38,32,' + op + ')');
+        grd.addColorStop(0.55, 'rgba(18,38,32,' + (op * 0.42) + ')');
+        grd.addColorStop(1, 'rgba(18,38,32,0)');
+        x.fillStyle = grd; x.fillRect(0, 0, 256, 256);
+        var size = o.size == null ? (o.radius == null ? 5 : o.radius * 2.6) : o.size;
+        var mesh = new THREE.Mesh(
+          new THREE.PlaneGeometry(size, size),
+          new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false })
+        );
+        mesh.rotation.x = -Math.PI / 2;
+        mesh.position.set(o.at ? o.at[0] : 0, o.y == null ? -2 : o.y, o.at ? o.at[2] : 0);
+        root.add(mesh);
+        return mesh;
+      },
+
+      label: function (text, at, o) {
+        o = o || {};
+        var el = document.createElement('div');
+        el.className = 'lbl lbl-' + (o.tone || 'light');
+        el.textContent = text;
+        el.style.display = 'none';
+        labelsLayer.appendChild(el);
+        var NS = 'http://www.w3.org/2000/svg';
+        var line = document.createElementNS(NS, 'line');
+        var dot = document.createElementNS(NS, 'circle');
+        dot.setAttribute('r', '2.6');
+        line.style.display = 'none'; dot.style.display = 'none';
+        leadersSvg.appendChild(line); leadersSvg.appendChild(dot);
+        var anchor = new THREE.Object3D();
+        anchor.position.set(at[0], at[1], at[2]);
+        root.add(anchor);
+        labels.push({
+          el: el, line: line, dot: dot, anchor: anchor, dx: o.dx || 0, dy: o.dy == null ? -36 : o.dy,
+          fullText: text, narrowText: o.narrowText || null, narrowHide: !!o.narrowHide,
+          ndx: o.narrowDx == null ? null : o.narrowDx, ndy: o.narrowDy == null ? null : o.narrowDy
+        });
+        return el;
+      },
+
+      animate: function (fn) { if (typeof fn === 'function') anims.push(fn); },
+
+      bounds: function (obj) {
+        root.updateMatrixWorld(true);
+        return new THREE.Box3().setFromObject(obj || root);
+      }
+    };
+    g.labels = labels;
+    g.anims = anims;
+    return g;
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Three.js 初始化
+   * ------------------------------------------------------------------ */
+  function initGL() {
+    if (!window.THREE || !window.THREE.OrbitControls) { showNoGL(); return false; }
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+    } catch (e) {
+      showNoGL(); return false;
+    }
+    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    if (THREE.sRGBEncoding !== undefined) renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.setClearColor(0x000000, 0);
+
+    scene3 = new THREE.Scene();
+    var hemi = new THREE.HemisphereLight(0xffffff, 0x9db2a8, 0.82);
+    scene3.add(hemi);
+    var key = new THREE.DirectionalLight(0xfff4e0, 0.95);
+    key.position.set(6, 9, 7);
+    scene3.add(key);
+    var fill = new THREE.DirectionalLight(0xc6dcff, 0.38);
+    fill.position.set(-7, 2, -4);
+    scene3.add(fill);
+    var rim = new THREE.DirectionalLight(0xffffff, 0.28);
+    rim.position.set(0, 4, -9);
+    scene3.add(rim);
+
+    camera = new THREE.PerspectiveCamera(38, 1, 0.1, 500);
+    clock = new THREE.Clock();
+    tmpV = new THREE.Vector3();
+    tmpW = new THREE.Vector3();
+
+    controls = new THREE.OrbitControls(camera, canvas);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+    controls.enablePan = false;
+    controls.rotateSpeed = 0.72;
+    controls.zoomSpeed = 0.8;
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 0.42;
+    controls.addEventListener('start', function () { controls.autoRotate = false; });
+    return true;
+  }
+
+  function showNoGL() {
+    stage.classList.add('no-gl');
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  构建 / 切换场景
+   * ------------------------------------------------------------------ */
+  function ensureBuilt(i) {
+    if (built[i]) return built[i];
+    var s = VISUAL.scenes[i];
+    var root = new THREE.Group();
+    root.visible = false;
+    scene3.add(root);
+    var g = makeG(root);
+    try {
+      s.build(g);
+    } catch (err) {
+      if (window.console) console.error('scene build failed:', err);
+      g.label('场景脚本出错：' + (err && err.message ? err.message : err), [0, 0, 0], { tone: 'coral', dx: 0, dy: 0 });
+    }
+    root.updateMatrixWorld(true);
+    var box = new THREE.Box3().setFromObject(root);
+    var sphere = new THREE.Sphere();
+    if (!box.isEmpty()) box.getBoundingSphere(sphere);
+    if (!isFinite(sphere.radius) || sphere.radius <= 0) { sphere.center.set(0, 0, 0); sphere.radius = 2; }
+    built[i] = {
+      root: root, g: g,
+      center: sphere.center.clone(), radius: sphere.radius,
+      frame: s.frame || null, cfg: s.camera || {}
+    };
+    g.labels.forEach(function (l) { l.el.style.display = 'none'; });
+    return built[i];
+  }
+
+  function applyCamera(i) {
+    var b = built[i];
+    var narrow = stageW < 760;
+    var fr = b.frame ? (narrow ? b.frame.narrow : b.frame.wide) : null;
+    if (!fr) fr = narrow ? [0.5, 0.64] : [0.62, 0.5];
+    camera.setViewOffset(stageW, stageH, (0.5 - fr[0]) * stageW, (0.5 - fr[1]) * stageH, stageW, stageH);
+    camera.aspect = stageW / stageH;
+    camera.fov = b.cfg.fov || 38;
+    var vHalf = camera.fov * Math.PI / 360;
+    var hHalf = Math.atan(Math.tan(vHalf) * camera.aspect);
+    var dist = b.radius / Math.sin(Math.max(0.05, Math.min(vHalf, hHalf))) * (b.cfg.zoom == null ? 1.1 : b.cfg.zoom);
+    dist = Math.max(dist, b.radius * 2.2);
+    var target = b.cfg.target ? new THREE.Vector3(b.cfg.target[0], b.cfg.target[1], b.cfg.target[2]) : b.center.clone();
+    var az = (b.cfg.azimuth == null ? -24 : b.cfg.azimuth) * Math.PI / 180;
+    var el = (b.cfg.elevation == null ? 16 : b.cfg.elevation) * Math.PI / 180;
+    var dir = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
+    camera.position.copy(target).addScaledVector(dir, dist);
+    camera.near = Math.max(0.01, dist / 120);
+    camera.far = dist * 30;
+    camera.updateProjectionMatrix();
+    controls.target.copy(target);
+    controls.minDistance = dist * 0.42;
+    controls.maxDistance = dist * 2.6;
+    controls.update();
+  }
+
+  function showCopy(i) {
+    var scenes = VISUAL.scenes, s = scenes[i];
+    document.getElementById('sScale').textContent = 'SCALE ' + String(i + 1).padStart(2, '0') + ' / ' + String(scenes.length).padStart(2, '0');
+    document.getElementById('sTitle').textContent = s.title || s.tab || '';
+    document.getElementById('sLead').textContent = s.lead || '';
+    var cap = document.getElementById('sCaption');
+    if (s.caption) { cap.textContent = s.caption; cap.style.display = ''; } else { cap.style.display = 'none'; }
+    var notes = s.notes && s.notes.length ? s.notes : [];
+    notesEl.innerHTML = notes.slice(0, 4).map(function (n, k) {
+      return '<li><b>' + String(k + 1).padStart(2, '0') + '</b><span>' + esc(n) + '</span></li>';
+    }).join('');
+    document.getElementById('prevBtn').disabled = i === 0;
+    document.getElementById('nextBtn').disabled = i === scenes.length - 1;
+    var nextLabel = i === scenes.length - 1 ? '已是最后一幕' : '下一幕 →';
+    document.getElementById('nextBtn').textContent = nextLabel;
+  }
+
+  function selectScene(i) {
+    if (i < 0 || i >= VISUAL.scenes.length) return;
+    current = i;
+    if (renderer) ensureBuilt(i);
+    built.forEach(function (b, k) {
+      if (!b) return;
+      b.root.visible = (k === i);
+      b.g.labels.forEach(function (l) {
+        l.el.style.display = (k === i && labelsOn) ? '' : 'none';
+        if (k !== i) { l.line.style.display = 'none'; l.dot.style.display = 'none'; }
+      });
+    });
+    showCopy(i);
+    Array.prototype.forEach.call(tabsEl.children, function (tab, k) {
+      tab.classList.toggle('is-active', k === i);
+      tab.setAttribute('aria-selected', k === i ? 'true' : 'false');
+    });
+    syncLabelMode();
+    if (renderer) {
+      applyCamera(i);
+      controls.autoRotate = true;
+    }
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  渲染循环与标签投影
+   * ------------------------------------------------------------------ */
+  function hideLabel(L) {
+    if (L.el.style.display !== 'none') L.el.style.display = 'none';
+    if (L.line.style.display !== 'none') { L.line.style.display = 'none'; L.dot.style.display = 'none'; }
+  }
+
+  function updateLabels(b) {
+    if (!labelsOn) return;
+    var narrow = stageW < 620;
+    var labels = b.g.labels;
+    for (var i = 0; i < labels.length; i++) {
+      var L = labels[i];
+      if (L.narrowHide && narrow) { hideLabel(L); continue; }
+      L.anchor.getWorldPosition(tmpW);
+      tmpV.copy(tmpW).project(camera);
+      var x = (tmpV.x * 0.5 + 0.5) * stageW;
+      var y = (-tmpV.y * 0.5 + 0.5) * stageH;
+      var vis = tmpV.z < 1 && tmpV.z > -1 && x > -30 && x < stageW + 30 && y > -30 && y < stageH + 30;
+      if (!vis) { hideLabel(L); continue; }
+      if (L.el.style.display === 'none') L.el.style.display = '';
+      var dx = (narrow && L.ndx != null) ? L.ndx : L.dx;
+      var dy = (narrow && L.ndy != null) ? L.ndy : L.dy;
+      var px = x + dx, py = y + dy;
+      // 把标签限制在舞台内（按气泡实际宽度留边；窄屏给底部控件让出空间）
+      if (!L.hw) { L.hw = (L.el.offsetWidth || 90) / 2 + 10; }
+      px = clamp(px, L.hw, stageW - L.hw);
+      py = clamp(py, 24, stageH - (narrow ? 88 : 24));
+      L.el.style.transform = 'translate(' + px.toFixed(1) + 'px,' + py.toFixed(1) + 'px) translate(-50%,-50%)';
+      var ddx = px - x, ddy = py - y;
+      var far = (ddx * ddx + ddy * ddy) > 180;
+      if (far) {
+        L.line.style.display = '';
+        L.dot.style.display = '';
+        L.line.setAttribute('x1', x.toFixed(1)); L.line.setAttribute('y1', y.toFixed(1));
+        L.line.setAttribute('x2', px.toFixed(1)); L.line.setAttribute('y2', py.toFixed(1));
+        L.dot.setAttribute('cx', x.toFixed(1)); L.dot.setAttribute('cy', y.toFixed(1));
+      } else {
+        L.line.style.display = 'none';
+        L.dot.style.display = 'none';
+      }
+    }
+  }
+
+  function syncLabelMode() {
+    var narrow = stageW < 620;
+    built.forEach(function (b) {
+      if (!b) return;
+      b.g.labels.forEach(function (L) {
+        var t = (narrow && L.narrowText) ? L.narrowText : L.fullText;
+        if (L.el.textContent !== t) L.el.textContent = t;
+        L.hw = 0;
+      });
+    });
+  }
+
+  function tick() {
+    requestAnimationFrame(tick);
+    if (!renderer || current < 0) return;
+    var b = built[current];
+    if (!b) return;
+    var dt = clock.getDelta();
+    var t = clock.elapsedTime;
+    for (var i = 0; i < b.g.anims.length; i++) {
+      try { b.g.anims[i](t, dt, b.g); } catch (e) {}
+    }
+    controls.update();
+    renderer.render(scene3, camera);
+    updateLabels(b);
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  尺寸、控件
+   * ------------------------------------------------------------------ */
+  function measure() {
+    var r = stage.getBoundingClientRect();
+    stageW = Math.max(50, Math.round(r.width));
+    stageH = Math.max(50, Math.round(r.height));
+  }
+
+  function onResize() {
+    measure();
+    if (!renderer) return;
+    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    renderer.setSize(stageW, stageH, false);
+    if (current >= 0 && built[current]) {
+      var b = built[current];
+      var narrow = stageW < 760;
+      var fr = b.frame ? (narrow ? b.frame.narrow : b.frame.wide) : null;
+      if (!fr) fr = narrow ? [0.5, 0.64] : [0.62, 0.5];
+      camera.setViewOffset(stageW, stageH, (0.5 - fr[0]) * stageW, (0.5 - fr[1]) * stageH, stageW, stageH);
+      camera.aspect = stageW / stageH;
+      camera.updateProjectionMatrix();
+    }
+    syncLabelMode();
+  }
+
+  function dolly(f) {
+    if (!renderer || current < 0) return;
+    var off = camera.position.clone().sub(controls.target);
+    var d = clamp(off.length() * f, controls.minDistance * 0.95, controls.maxDistance * 1.05);
+    off.setLength(d);
+    camera.position.copy(controls.target).add(off);
+    controls.update();
+  }
+
+  function bindUI() {
+    Array.prototype.forEach.call(tabsEl.children, function (tab) {
+      tab.addEventListener('click', function () { selectScene(parseInt(tab.getAttribute('data-i'), 10)); });
+    });
+    document.getElementById('prevBtn').addEventListener('click', function () { selectScene(current - 1); });
+    document.getElementById('nextBtn').addEventListener('click', function () { selectScene(current + 1); });
+    document.getElementById('zoomIn').addEventListener('click', function () { dolly(0.8); });
+    document.getElementById('zoomOut').addEventListener('click', function () { dolly(1.25); });
+    var lb = document.getElementById('toggleLabels');
+    lb.addEventListener('click', function () {
+      labelsOn = !labelsOn;
+      lb.textContent = '标签：' + (labelsOn ? '开' : '关');
+      lb.classList.toggle('is-off', !labelsOn);
+      labelsLayer.style.display = labelsOn ? '' : 'none';
+      leadersSvg.style.display = labelsOn ? '' : 'none';
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === 'ArrowRight') { selectScene(current + 1); }
+      else if (e.key === 'ArrowLeft') { selectScene(current - 1); }
+      else if (e.key === '+' || e.key === '=') { dolly(0.8); }
+      else if (e.key === '-' || e.key === '_') { dolly(1.25); }
+    });
+    var raf = null;
+    window.addEventListener('resize', function () {
+      if (raf) cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(function () { raf = null; onResize(); });
+    });
+    if (window.ResizeObserver) {
+      new ResizeObserver(function () { onResize(); }).observe(stage);
+    }
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  启动
+   * ------------------------------------------------------------------ */
+  document.getElementById('vTitle').textContent = VISUAL.title || '';
+  document.getElementById('vIntro').textContent = VISUAL.intro || '';
+  document.getElementById('vSubject').textContent = VISUAL.subject || VISUAL.title || '';
+  document.title = (VISUAL.title || '知识可视化') + ' · 知识可视化';
+  textFallback();
+  tabsEl.innerHTML = VISUAL.scenes.map(function (s, i) {
+    return '<button class="tab" type="button" role="tab" data-i="' + i + '" aria-selected="false">' +
+      '<span class="tno">' + String(i + 1).padStart(2, '0') + '</span>' +
+      '<span class="tname">' + esc(s.tab || s.title || ('第 ' + (i + 1) + ' 幕')) + '</span></button>';
+  }).join('');
+
+  measure();
+  bindUI();
+  var ok = initGL();
+  if (ok) {
+    renderer.setSize(stageW, stageH, false);
+    selectScene(0);
+    requestAnimationFrame(tick);
+  } else {
+    showCopy(0);
+    Array.prototype.forEach.call(tabsEl.children, function (tab, k) {
+      tab.addEventListener('click', function () { showCopy(k); Array.prototype.forEach.call(tabsEl.children, function (x, j) { x.classList.toggle('is-active', j === k); }); });
+    });
+    tabsEl.children[0].classList.add('is-active');
+  }
+
+  function textFallback() {
+    if (!VISUAL.intro && VISUAL.subject) document.getElementById('vIntro').textContent = '';
+  }
+})();
+</script>
+</body>
+</html>

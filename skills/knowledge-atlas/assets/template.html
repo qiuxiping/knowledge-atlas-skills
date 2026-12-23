@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__ · 知识地图</title>
+<style>
+:root{
+  --paper:#F6F3EC; --paper-2:#FCFAF5; --ink:#1B2723; --ink-2:#44524C; --ink-3:#7D8782;
+  --line:#E3DDD0; --line-2:#D5CEBF; --teal:#0E6B5C; --teal-soft:#E3EFEA; --teal-ink:#0B5548;
+  --amber:#A86F16; --amber-soft:#F7ECD8; --coral:#B9503A; --coral-soft:#F7E4DE;
+  --violet:#6A4C93; --violet-soft:#EDE6F4; --blue:#3D5A80; --blue-soft:#E4EAF2;
+  --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,sans-serif;
+  --serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",Georgia,serif;
+  --mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+  --shadow:0 1px 2px rgba(27,39,35,.04), 0 18px 40px -26px rgba(27,39,35,.35);
+  --radius:20px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:74px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+button{font:inherit;color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+
+/* ---------- hero ---------- */
+.hero{position:relative;overflow:hidden;padding:64px 0 36px}
+.hero::before{content:"";position:absolute;right:-180px;top:-200px;width:560px;height:560px;border-radius:50%;background:radial-gradient(circle at 40% 40%, rgba(14,107,92,.16), rgba(14,107,92,0) 68%);pointer-events:none}
+.hero::after{content:"";position:absolute;left:-120px;bottom:-220px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle at 50% 50%, rgba(224,163,62,.12), rgba(224,163,62,0) 70%);pointer-events:none}
+.hero .wrap{position:relative}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font:600 11px/1 var(--mono);letter-spacing:.2em;color:var(--teal);text-transform:uppercase}
+.eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 4px rgba(14,107,92,.12)}
+h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,5.6vw,66px);line-height:1.12;letter-spacing:-.012em;margin:22px 0 12px}
+.subtitle{font-size:18px;line-height:1.65;color:var(--ink-2);margin:0 0 24px;max-width:780px}
+.statement{font-size:clamp(17px,1.7vw,20px);line-height:1.75;margin:0 0 22px;max-width:880px;border-left:3px solid var(--teal);padding:2px 0 2px 18px;color:var(--ink)}
+.scope-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
+.schip{display:inline-flex;align-items:baseline;gap:7px;border:1px solid var(--line);background:rgba(252,250,245,.8);border-radius:999px;padding:7px 14px;font-size:13px;line-height:1.4;color:var(--ink-2);max-width:100%}
+.schip b{font-size:11px;font-weight:600;letter-spacing:.12em;color:var(--teal);white-space:nowrap}
+.stats{display:flex;flex-wrap:wrap;gap:34px}
+.stat b{display:block;font-family:var(--serif);font-size:32px;line-height:1;font-weight:700;color:var(--ink)}
+.stat span{display:block;font-size:12px;color:var(--ink-3);margin-top:6px;letter-spacing:.04em}
+
+/* ---------- toc ---------- */
+.toc{position:sticky;top:0;z-index:30;background:rgba(246,243,236,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.toc-inner{display:flex;align-items:center;gap:4px;height:56px;overflow-x:auto;scrollbar-width:none}
+.toc-inner::-webkit-scrollbar{display:none}
+.toc a{display:inline-flex;align-items:baseline;gap:6px;padding:8px 14px;border-radius:999px;color:var(--ink-2);text-decoration:none;font-size:13.5px;white-space:nowrap;transition:background .18s,color .18s}
+.toc a b{font:600 11px var(--mono);color:var(--teal);letter-spacing:.04em}
+.toc a:hover{background:#fff}
+.toc a.is-active{background:var(--ink);color:#fff}
+.toc a.is-active b{color:#9FD9C8}
+.toc-note{margin-left:auto;padding-left:16px;font-size:12px;color:var(--ink-3);white-space:nowrap}
+
+/* ---------- sections ---------- */
+main{padding-bottom:40px}
+.layer{padding:58px 0 18px}
+.sec-head{display:flex;gap:20px;align-items:flex-start;margin-bottom:22px}
+.sec-no{font:700 60px/0.95 var(--serif);color:rgba(14,107,92,.2);flex:none;letter-spacing:-.02em}
+.sec-head .eyebrow{margin-bottom:8px}
+.sec-head h2{font-family:var(--serif);font-size:clamp(26px,3vw,34px);line-height:1.25;margin:0 0 8px;letter-spacing:-.005em}
+.sec-lead{margin:0;color:var(--ink-2);font-size:15.5px;line-height:1.75;max-width:800px}
+.overview{margin:0 0 22px;max-width:900px;font-size:15.5px;line-height:1.85;color:var(--ink-2)}
+.overview p{margin:0 0 10px}
+.overview p:first-child{color:var(--ink)}
+.sub-h{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700;margin:38px 0 14px;letter-spacing:.01em}
+.sub-h::before{content:"";width:4px;height:16px;border-radius:2px;background:var(--teal)}
+.sub-h small{font-weight:400;font-size:12.5px;color:var(--ink-3);letter-spacing:0}
+
+/* ---------- map ---------- */
+.map-layout{display:grid;grid-template-columns:minmax(0,1fr) 332px;gap:16px}
+.map-card{position:relative;height:624px;border-radius:22px;border:1px solid var(--line);background:radial-gradient(circle at 50% 45%, #FDFBF6 0%, #F3EFE5 100%);box-shadow:var(--shadow);overflow:hidden}
+.map-card::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(27,39,35,.10) 1px, transparent 1.2px);background-size:22px 22px;opacity:.5;pointer-events:none}
+#graph{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none;outline:none}
+#graph.is-grabbing{cursor:grabbing}
+.map-legend{position:absolute;left:14px;top:14px;display:flex;flex-wrap:wrap;gap:5px;max-width:calc(100% - 28px);pointer-events:none}
+.map-legend span{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;line-height:1;color:var(--ink-2);background:rgba(252,250,245,.88);border:1px solid var(--line);border-radius:999px;padding:5px 9px}
+.map-legend i{width:14px;height:3px;border-radius:2px;display:inline-block}
+.map-hint{position:absolute;left:16px;bottom:14px;font-size:12px;color:var(--ink-3);pointer-events:none}
+.map-reset{position:absolute;right:14px;bottom:12px;border:1px solid var(--line);background:rgba(252,250,245,.92);border-radius:999px;padding:6px 12px;font-size:12px;color:var(--ink-2);cursor:pointer;transition:border-color .18s,color .18s}
+.map-reset:hover{border-color:var(--teal);color:var(--teal)}
+.tooltip{position:absolute;left:0;top:0;pointer-events:none;background:var(--ink);color:#fff;font-size:12px;line-height:1.4;padding:5px 9px;border-radius:8px;transform:translate(-50%,-140%);white-space:nowrap;opacity:0;transition:opacity .12s;z-index:3}
+.tooltip.is-on{opacity:1}
+
+.side{border-radius:22px;border:1px solid var(--line);background:var(--paper-2);box-shadow:var(--shadow);padding:22px;height:624px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.side .k{font-size:11px;font-weight:600;letter-spacing:.14em;color:var(--ink-3);text-transform:uppercase;margin-top:2px}
+.side-lead{margin:0;font-size:13.5px;line-height:1.7;color:var(--ink-2)}
+.guide{margin:0;padding:0 0 0 18px;font-size:13px;line-height:1.75;color:var(--ink-2)}
+.guide li{margin-bottom:2px}
+.start-chips{display:flex;flex-wrap:wrap;gap:6px}
+.start-chips button,.chain button{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:5px 11px;font-size:12.5px;cursor:pointer;transition:border-color .18s,color .18s,background .18s}
+.start-chips button:hover,.chain button:hover{border-color:var(--teal);color:var(--teal);background:#fff}
+.side-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.side-name{font-family:var(--serif);font-size:25px;line-height:1.3;font-weight:700;margin:2px 0 0}
+.side-en{font:12px var(--mono);color:var(--ink-3);margin:-4px 0 2px}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:600;line-height:1.6;white-space:nowrap}
+.pill-branch{color:#fff}
+.pill-必学{background:var(--teal);color:#fff}
+.pill-选学{background:var(--teal-soft);color:var(--teal-ink)}
+.pill-后置{background:#ECE8DE;color:#66716B}
+.side-block{font-size:13.5px;line-height:1.72;color:var(--ink-2);margin:0}
+.side-block.def{font-size:14.5px;color:var(--ink)}
+.side-myth{background:var(--coral-soft);color:#7E3423;border-radius:12px;padding:9px 11px;font-size:13px;line-height:1.65;margin:0}
+.side-check{background:var(--teal-soft);color:var(--teal-ink);border-radius:12px;padding:9px 11px;font-size:13px;line-height:1.65;margin:0}
+.rel{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:8px 10px;cursor:pointer;transition:border-color .18s}
+.rel:hover{border-color:var(--teal)}
+.rel-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px;font-weight:600}
+.rel-text{display:block;font-size:12.5px;line-height:1.6;color:var(--ink-2);margin-top:3px}
+.rel-type{font-size:10.5px;font-weight:600;padding:1px 7px;border-radius:999px;color:#fff}
+.side-frag{font-size:12.5px;color:var(--ink-2);background:var(--amber-soft);border-radius:10px;padding:7px 10px;line-height:1.6}
+.side-frag b{color:var(--amber)}
+.side-back{align-self:flex-start;border:none;background:none;color:var(--teal);font-size:12.5px;cursor:pointer;padding:2px 0;text-decoration:underline;text-underline-offset:3px}
+
+/* edge type colors */
+.t-依赖{background:#5B6B8C}.t-因果{background:#B9503A}.t-包含{background:#8A6E3B}.t-约束{background:#6E4B2A}.t-权衡{background:#B0842A}.t-对比{background:#6A4C93}.t-流程{background:#0E6B5C}.t-并列{background:#8C968F}
+
+/* ---------- branch cards ---------- */
+.branch-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.branch-card{position:relative;background:var(--paper-2);border:1px solid var(--line);border-radius:18px;padding:18px 18px 16px;overflow:hidden}
+.branch-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--bc,var(--teal))}
+.branch-top{display:flex;align-items:center;justify-content:space-between;font:600 11px var(--mono);letter-spacing:.1em;color:var(--ink-3)}
+.branch-card h4{margin:6px 0 6px;font-size:17px;line-height:1.4}
+.branch-card p{margin:0;font-size:13.5px;line-height:1.7;color:var(--ink-2)}
+.branch-count{font-size:12px;color:var(--ink-3);margin-top:10px}
+
+/* ---------- fragments ---------- */
+.frag-list{display:flex;flex-direction:column;gap:8px}
+.frag{display:grid;grid-template-columns:170px 74px minmax(0,1fr);gap:14px;align-items:start;text-align:left;border:1px solid var(--line);background:var(--paper-2);border-radius:14px;padding:12px 16px;cursor:pointer;transition:border-color .18s,box-shadow .18s}
+.frag:not([data-goto]){cursor:default}
+.frag:hover{border-color:var(--teal);box-shadow:0 8px 22px -18px rgba(14,107,92,.5)}
+.frag:not([data-goto]):hover{border-color:var(--line);box-shadow:none}
+.frag-word{font-weight:700;font-size:14.5px;line-height:1.6;word-break:break-word}
+.frag-note{font-size:13.5px;line-height:1.65;color:var(--ink-2)}
+.frag-note em{font-style:normal;color:var(--ink-3);font-size:12px;margin-left:6px;white-space:nowrap}
+.st{display:inline-flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:600;border-radius:999px;padding:2px 9px;white-space:nowrap;line-height:1.6}
+.st-提到{background:var(--blue-soft);color:var(--blue)}
+.st-理解{background:var(--teal-soft);color:var(--teal-ink)}
+.st-存疑{background:var(--amber-soft);color:var(--amber)}
+.st-误解{background:var(--coral-soft);color:var(--coral)}
+
+/* ---------- layer 2 ---------- */
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 26px}
+.filters .flabel{font-size:12px;color:var(--ink-3);margin-right:2px;letter-spacing:.06em}
+.fchip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:6px 13px;font-size:13px;color:var(--ink-2);cursor:pointer;transition:all .18s;line-height:1.5}
+.fchip:hover{border-color:var(--teal);color:var(--teal)}
+.fchip.is-on{background:var(--ink);border-color:var(--ink);color:#fff}
+.fsep{width:1px;height:18px;background:var(--line-2);margin:0 4px}
+.branch-block{margin-bottom:34px}
+.branch-block.is-off{display:none}
+.branch-head{display:flex;align-items:center;gap:9px;margin:0 0 12px;flex-wrap:wrap}
+.branch-head .swatch{width:10px;height:10px;border-radius:3px;flex:none}
+.branch-head h3{margin:0;font-size:18px;line-height:1.4}
+.branch-head small{font-size:12.5px;color:var(--ink-3);font-weight:400}
+.node-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.node{background:var(--paper-2);border:1px solid var(--line);border-radius:18px;padding:18px 18px 16px;cursor:pointer;transition:border-color .2s,box-shadow .2s,transform .2s;scroll-margin-top:84px;outline:none}
+.node:hover{border-color:var(--line-2);box-shadow:0 14px 30px -24px rgba(27,39,35,.45);transform:translateY(-1px)}
+.node.is-active{border-color:var(--teal);box-shadow:0 0 0 3px rgba(14,107,92,.13)}
+.node.is-hidden{display:none}
+.node-top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.node-name{font-size:17px;font-weight:700;line-height:1.4}
+.node-en{font:12px var(--mono);color:var(--ink-3)}
+.node-top .pill{margin-left:auto}
+.node-def{margin:8px 0 2px;font-size:14.5px;line-height:1.72;color:var(--ink)}
+.node-row{display:grid;grid-template-columns:46px minmax(0,1fr);gap:8px;font-size:13px;line-height:1.68;margin-top:7px;color:var(--ink-2)}
+.node-row .k{font-size:11px;color:var(--ink-3);letter-spacing:.06em;padding-top:3px;white-space:nowrap}
+.node-myth{margin-top:10px;background:var(--coral-soft);color:#7E3423;border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.65}
+.node-myth b{font-weight:600;margin-right:4px}
+.node-check{margin-top:8px;background:var(--teal-soft);color:var(--teal-ink);border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.65}
+.node-check b{font-weight:600;margin-right:4px}
+.node-foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+.node-foot span{font-size:12px;color:var(--ink-3)}
+.node-foot a{font-size:12.5px;color:var(--teal);text-decoration:none;font-weight:600}
+
+/* ---------- layer 3 ---------- */
+.mech-grid{display:grid;gap:14px}
+.mech{position:relative;background:var(--paper-2);border:1px solid var(--line);border-radius:20px;padding:22px 24px 22px 64px}
+.mech-no{position:absolute;left:22px;top:20px;font:700 30px/1 var(--serif);color:rgba(14,107,92,.32)}
+.mech h4{margin:0 0 8px;font-size:18px;line-height:1.5;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.mech p{margin:0 0 14px;font-size:14.5px;line-height:1.85;color:var(--ink-2)}
+.type-badge{font-size:11px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--teal-soft);color:var(--teal-ink);line-height:1.6}
+.type-负反馈{background:var(--coral-soft);color:var(--coral)}
+.type-约束,.type-权衡{background:var(--amber-soft);color:var(--amber)}
+.type-阶段模型{background:var(--violet-soft);color:var(--violet)}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.chain .arrow{color:var(--ink-3);font-size:13px;line-height:1}
+.rel-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px}
+.rel-item{background:var(--paper-2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;transition:border-color .18s}
+.rel-item:hover{border-color:var(--teal)}
+.rel-item p{margin:6px 0 0;font-size:13px;line-height:1.68;color:var(--ink-2)}
+.rel-item .rel-node{font-weight:600;font-size:13.5px;line-height:1.5}
+.rel-item .rel-arrow{color:var(--ink-3);margin:0 4px;font-weight:400}
+
+/* ---------- layer 4 ---------- */
+.path{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;align-items:stretch}
+.stage{display:flex;flex-direction:column;gap:10px;background:var(--paper-2);border:1px solid var(--line);border-radius:20px;padding:20px}
+.stage-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.stage-no{font:700 12px var(--mono);letter-spacing:.12em;color:var(--teal)}
+.stage-time{font-size:11.5px;font-weight:600;background:var(--amber-soft);color:var(--amber);border-radius:999px;padding:2px 9px;line-height:1.6;white-space:nowrap}
+.stage h4{margin:0;font-size:17px;line-height:1.5}
+.stage-goal{margin:0;font-size:13.5px;line-height:1.7;color:var(--ink-2)}
+.k-label{font-size:11px;font-weight:600;letter-spacing:.12em;color:var(--ink-3);margin-top:2px}
+.stage ul{margin:0;padding-left:17px;font-size:13px;line-height:1.72;color:var(--ink-2)}
+.stage ul li{margin-bottom:2px}
+.do-box{background:var(--teal-soft);color:var(--teal-ink);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.7}
+.do-box b{display:block;font-size:11px;letter-spacing:.1em;opacity:.75;margin-bottom:2px}
+.check-box{border-left:2px solid var(--amber);padding:2px 0 2px 10px;font-size:12.5px;line-height:1.7;color:var(--ink-2)}
+.check-box b{display:block;font-size:11px;letter-spacing:.1em;color:var(--amber);margin-bottom:2px}
+.check-box ol{margin:0;padding-left:17px}
+.two-col{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:34px}
+.panel{background:var(--paper-2);border:1px solid var(--line);border-radius:18px;padding:20px 22px}
+.panel h4{margin:0 0 10px;font-size:15.5px;display:flex;align-items:center;gap:8px}
+.panel h4::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--amber)}
+.panel.ask h4::before{background:var(--violet)}
+.skip-list{margin:0;padding:0;list-style:none}
+.skip-list li{padding:9px 0;border-top:1px dashed var(--line);font-size:13.5px;line-height:1.65;color:var(--ink-2)}
+.skip-list li:first-child{border-top:none;padding-top:0}
+.skip-list b{color:var(--ink);font-weight:600}
+.q-list{margin:0;padding:0 0 0 18px;font-size:13.5px;line-height:1.7;color:var(--ink-2)}
+.q-list li{margin-bottom:6px}
+.empty{font-size:13px;color:var(--ink-3)}
+
+footer{border-top:1px solid var(--line);margin-top:50px;padding:26px 0 46px}
+.foot{display:flex;flex-wrap:wrap;gap:10px 20px;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--ink-3)}
+.foot code{font:12px var(--mono);background:#fff;border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+
+@media (max-width:940px){
+  .map-layout{grid-template-columns:1fr}
+  .map-card{height:540px}
+  .side{height:auto;max-height:none;min-height:0}
+}
+@media (max-width:640px){
+  .wrap{padding:0 18px}
+  .hero{padding:44px 0 28px}
+  .layer{padding:42px 0 12px}
+  .sec-head{gap:12px}
+  .sec-no{font-size:40px}
+  .toc-note{display:none}
+  .frag{grid-template-columns:1fr auto;gap:4px 10px}
+  .frag-note{grid-column:1 / -1}
+  .mech{padding:18px 16px 18px 16px}
+  .mech-no{position:static;display:block;font-size:22px;margin-bottom:6px}
+  .map-card{height:480px}
+  .stats{gap:22px}
+}
+@media print{
+  .toc,.map-reset,.map-hint,.tooltip{display:none}
+  body{background:#fff}
+  .map-card,.side,.node,.mech,.stage,.branch-card,.panel{box-shadow:none;break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>知识地图 · KNOWLEDGE MAP</div>
+    <h1 id="title"></h1>
+    <p class="subtitle" id="subtitle"></p>
+    <p class="statement" id="statement"></p>
+    <div class="scope-chips" id="scopeChips"></div>
+    <div class="stats" id="stats"></div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="四层结构导航">
+  <div class="wrap toc-inner">
+    <a href="#layer1" data-sec="layer1"><b>01</b> 全局地图</a>
+    <a href="#layer2" data-sec="layer2"><b>02</b> 知识清单</a>
+    <a href="#layer3" data-sec="layer3"><b>03</b> 关联机制</a>
+    <a href="#layer4" data-sec="layer4"><b>04</b> 行动路径</a>
+    <span class="toc-note">点节点看详情 · 滚轮缩放 · 双击空白复位</span>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <section class="layer" id="layer1">
+    <div class="sec-head">
+      <div class="sec-no">01</div>
+      <div>
+        <div class="eyebrow">第一层 · 全局地图</div>
+        <h2>这个领域到底有什么，你在哪</h2>
+        <p class="sec-lead">先看全貌，再读细节。圆点是概念，连线是它们之间的关系；虚线琥珀圈标出的是你原话里提到的词。</p>
+      </div>
+    </div>
+    <div class="overview" id="overview"></div>
+    <div class="map-layout">
+      <div class="map-card" id="mapCard">
+        <canvas id="graph" tabindex="0" aria-label="概念关系图：点击节点查看详情"></canvas>
+        <div class="map-legend" id="edgeLegend"></div>
+        <div class="map-hint">拖节点调整位置 · 拖背景平移 · 滚轮缩放</div>
+        <button class="map-reset" id="resetView" type="button">复位视角</button>
+        <div class="tooltip" id="tooltip"></div>
+      </div>
+      <aside class="side" id="side" aria-live="polite"></aside>
+    </div>
+    <h3 class="sub-h">这个领域由哪些块组成</h3>
+    <div class="branch-grid" id="branchGrid"></div>
+    <h3 class="sub-h">你带来的线索，现在都有了位置 <small>点击任意一条，在地图上找到它</small></h3>
+    <div class="frag-list" id="fragList"></div>
+  </section>
+
+  <section class="layer" id="layer2">
+    <div class="sec-head">
+      <div class="sec-no">02</div>
+      <div>
+        <div class="eyebrow">第二层 · 知识清单</div>
+        <h2>每个部分具体是什么</h2>
+        <p class="sec-lead">每个概念都写清四件事：一句话是什么、知道了能多做什么判断、最容易错在哪、怎么自测。点卡片可回到地图上定位。</p>
+      </div>
+    </div>
+    <div class="filters" id="filters"></div>
+    <div id="nodeList"></div>
+  </section>
+
+  <section class="layer" id="layer3">
+    <div class="sec-head">
+      <div class="sec-no">03</div>
+      <div>
+        <div class="eyebrow">第三层 · 关联机制</div>
+        <h2>这些东西为什么连在一起</h2>
+        <p class="sec-lead">孤立的名词背了会忘。下面把关键关系串成几条机制，每条都能顺着念一遍因果。</p>
+      </div>
+    </div>
+    <div class="mech-grid" id="mechGrid"></div>
+    <h3 class="sub-h">关键关系一览 <small>点击任意一条，在地图上高亮这两个概念</small></h3>
+    <div class="rel-grid" id="relGrid"></div>
+  </section>
+
+  <section class="layer" id="layer4">
+    <div class="sec-head">
+      <div class="sec-no">04</div>
+      <div>
+        <div class="eyebrow">第四层 · 行动路径</div>
+        <h2>现在先做什么，哪些可以以后再说</h2>
+        <p class="sec-lead">从今天能做完的一步开始，每个阶段都有可执行的交付物和过关自测；不急着学的，明确放一边。</p>
+      </div>
+    </div>
+    <div class="path" id="pathGrid"></div>
+    <div class="two-col">
+      <div class="panel">
+        <h4>先别学，以后再说</h4>
+        <ul class="skip-list" id="skipList"></ul>
+      </div>
+      <div class="panel ask">
+        <h4>这次地图还没回答的问题</h4>
+        <ul class="q-list" id="qList"></ul>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>知识地图 · 由 <code>knowledge-atlas</code> 生成</span>
+    <span>数据源 <code>map.json</code> · 可编辑版 <code>map.md</code></span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  var DATA = /*__DATA__*/null;
+  if (!DATA) {
+    document.body.innerHTML = '<p style="padding:48px;font-family:sans-serif">缺少地图数据：请用 build_map.py 构建后再打开。</p>';
+    return;
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  基础工具
+   * ------------------------------------------------------------------ */
+  var PALETTE = ['#0E6B5C', '#C2603F', '#3D5A80', '#9A7A24', '#6B4E8E', '#2F7F6F', '#A23E48', '#4F6D3A'];
+  var EDGE_COLORS = { '依赖': '#5B6B8C', '因果': '#B9503A', '包含': '#8A6E3B', '约束': '#6E4B2A', '权衡': '#B0842A', '对比': '#6A4C93', '流程': '#0E6B5C', '并列': '#8C968F' };
+  var SANS = '"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif';
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function $(sel, root) { return (root || document).querySelector(sel); }
+
+  var BRANCHES = DATA.branches || [];
+  var BRANCH_BY_ID = {};
+  BRANCHES.forEach(function (b, i) { b.color = b.color || PALETTE[i % PALETTE.length]; BRANCH_BY_ID[b.id] = b; });
+
+  var NODES = (DATA.nodes || []).map(function (n, i) {
+    return {
+      id: n.id, name: n.name, en: n.en || '', branch: n.branch, tier: n.tier,
+      def: n.def || '', why: n.why || '', myth: n.myth || '', check: n.check || '',
+      i: i, x: 0, y: 0, vx: 0, vy: 0, deg: 0, neighbors: {}
+    };
+  });
+  var NODE_BY_ID = {};
+  NODES.forEach(function (n) { NODE_BY_ID[n.id] = n; });
+
+  var EDGES = (DATA.relations || []).filter(function (r) {
+    return NODE_BY_ID[r.from] && NODE_BY_ID[r.to] && r.from !== r.to;
+  }).map(function (r) {
+    return { from: r.from, to: r.to, type: r.type || '并列', text: r.text || '', s: NODE_BY_ID[r.from], t: NODE_BY_ID[r.to] };
+  });
+  EDGES.forEach(function (e) { e.s.neighbors[e.t.id] = true; e.t.neighbors[e.s.id] = true; e.s.deg++; e.t.deg++; });
+
+  var FRAGS = DATA.fragments || [];
+  var FRAGS_OF_NODE = {};
+  FRAGS.forEach(function (f) { if (f.node && NODE_BY_ID[f.node]) { (FRAGS_OF_NODE[f.node] = FRAGS_OF_NODE[f.node] || []).push(f); } });
+
+  function nodeColor(n) {
+    var b = BRANCH_BY_ID[n.branch];
+    return b ? b.color : '#5B6B8C';
+  }
+  function branchName(id) { return BRANCH_BY_ID[id] ? BRANCH_BY_ID[id].name : id; }
+
+  /* ------------------------------------------------------------------ *
+   *  渲染静态区块
+   * ------------------------------------------------------------------ */
+  var scope = DATA.scope || {};
+
+  function renderHero() {
+    document.title = DATA.title + ' · 知识地图';
+    $('#title').textContent = DATA.title || '';
+    var sub = $('#subtitle');
+    if (DATA.subtitle) { sub.textContent = DATA.subtitle; } else { sub.style.display = 'none'; }
+    $('#statement').textContent = scope.statement || '';
+    var chips = [];
+    if (scope.view) chips.push('<span class="schip"><b>视角</b>' + esc(scope.view) + '</span>');
+    if (scope.goal) chips.push('<span class="schip"><b>终点</b>' + esc(scope.goal) + '</span>');
+    if (scope.boundary) chips.push('<span class="schip"><b>边界</b>' + esc(scope.boundary) + '</span>');
+    $('#scopeChips').innerHTML = chips.join('');
+    var must = NODES.filter(function (n) { return n.tier === '必学'; }).length;
+    $('#stats').innerHTML =
+      '<div class="stat"><b>' + BRANCHES.length + '</b><span>主干分支</span></div>' +
+      '<div class="stat"><b>' + NODES.length + '</b><span>概念节点</span></div>' +
+      '<div class="stat"><b>' + EDGES.length + '</b><span>关系连线</span></div>' +
+      '<div class="stat"><b>' + must + '</b><span>必学概念</span></div>' +
+      '<div class="stat"><b>' + FRAGS.length + '</b><span>已定位线索</span></div>';
+
+    var ov = DATA.overview || [];
+    $('#overview').innerHTML = ov.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('');
+
+    $('#edgeLegend').innerHTML = Object.keys(EDGE_COLORS).filter(function (t) {
+      return EDGES.some(function (e) { return e.type === t; });
+    }).map(function (t) {
+      return '<span><i style="background:' + EDGE_COLORS[t] + '"></i>' + esc(t) + '</span>';
+    }).join('');
+  }
+
+  function renderBranches() {
+    $('#branchGrid').innerHTML = BRANCHES.map(function (b, i) {
+      var count = NODES.filter(function (n) { return n.branch === b.id; }).length;
+      return '<div class="branch-card" style="--bc:' + esc(b.color) + '">' +
+        '<div class="branch-top"><span>BRANCH ' + String(i + 1).padStart(2, '0') + '</span><span>' + count + ' 个概念</span></div>' +
+        '<h4>' + esc(b.name) + '</h4>' +
+        '<p>' + esc(b.summary || '') + '</p>' +
+        '</div>';
+    }).join('');
+  }
+
+  function renderFragments() {
+    if (!FRAGS.length) { $('#fragList').innerHTML = '<p class="empty">这次没有提供碎片线索，整张地图按领域典型结构展开。</p>'; return; }
+    $('#fragList').innerHTML = FRAGS.map(function (f) {
+      var go = (f.node && NODE_BY_ID[f.node]) ? ' data-goto="' + esc(f.node) + '" data-scroll="1" role="button" tabindex="0"' : '';
+      var target = (f.node && NODE_BY_ID[f.node]) ? '<em>→ ' + esc(NODE_BY_ID[f.node].name) + '</em>' : '';
+      return '<div class="frag"' + go + '>' +
+        '<span class="frag-word">「' + esc(f.text) + '」</span>' +
+        '<span><span class="st st-' + esc(f.status) + '">' + esc(f.status) + '</span></span>' +
+        '<span class="frag-note">' + esc(f.note || '') + target + '</span>' +
+        '</div>';
+    }).join('');
+  }
+
+  function nodeCardHTML(n) {
+    var tierCls = 'pill-' + n.tier;
+    var hasFrag = FRAGS_OF_NODE[n.id];
+    return '<article class="node" data-id="' + esc(n.id) + '" data-tier="' + esc(n.tier) + '" data-branch="' + esc(n.branch) + '" id="n-' + esc(n.id) + '" tabindex="0">' +
+      '<div class="node-top">' +
+        '<span class="node-name">' + esc(n.name) + '</span>' +
+        (n.en ? '<span class="node-en">' + esc(n.en) + '</span>' : '') +
+        '<span class="pill ' + tierCls + '">' + esc(n.tier) + '</span>' +
+      '</div>' +
+      '<p class="node-def">' + esc(n.def) + '</p>' +
+      '<div class="node-row"><span class="k">为什么</span><span>' + esc(n.why) + '</span></div>' +
+      (n.myth ? '<div class="node-myth"><b>容易误解</b>' + esc(n.myth) + '</div>' : '') +
+      (n.check ? '<div class="node-check"><b>自测</b>' + esc(n.check) + '</div>' : '') +
+      '<div class="node-foot"><span>' + (hasFrag ? '你提到过这个说法' : '分支 · ' + esc(branchName(n.branch))) + '</span><a href="#layer1" data-goto="' + esc(n.id) + '" data-scroll="1">在地图上看 →</a></div>' +
+    '</article>';
+  }
+
+  function renderList() {
+    var tiers = ['必学', '选学', '后置'].filter(function (t) { return NODES.some(function (n) { return n.tier === t; }); });
+    var filterHTML = '<span class="flabel">按重要度</span>' +
+      '<button class="fchip is-on" data-filter="tier" data-value="all" type="button">全部</button>' +
+      tiers.map(function (t) { return '<button class="fchip" data-filter="tier" data-value="' + t + '" type="button">' + t + '</button>'; }).join('') +
+      '<span class="fsep"></span><span class="flabel">按分支</span>' +
+      '<button class="fchip is-on" data-filter="branch" data-value="all" type="button">全部</button>' +
+      BRANCHES.map(function (b) { return '<button class="fchip" data-filter="branch" data-value="' + esc(b.id) + '" type="button">' + esc(b.name) + '</button>'; }).join('');
+    $('#filters').innerHTML = filterHTML;
+
+    $('#nodeList').innerHTML = BRANCHES.map(function (b, i) {
+      var list = NODES.filter(function (n) { return n.branch === b.id; });
+      if (!list.length) return '';
+      return '<div class="branch-block" data-branch="' + esc(b.id) + '">' +
+        '<div class="branch-head"><span class="swatch" style="background:' + esc(b.color) + '"></span><h3>' + esc(b.name) + '</h3><small>' + list.length + ' 个概念 · 第 ' + (i + 1) + ' 块</small></div>' +
+        '<div class="node-grid">' + list.map(nodeCardHTML).join('') + '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  var state = { tier: 'all', branch: 'all' };
+
+  function applyFilters() {
+    Array.prototype.forEach.call(document.querySelectorAll('#filters .fchip'), function (btn) {
+      var f = btn.getAttribute('data-filter');
+      btn.classList.toggle('is-on', state[f] === btn.getAttribute('data-value'));
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#nodeList .node'), function (card) {
+      var okT = state.tier === 'all' || card.getAttribute('data-tier') === state.tier;
+      var okB = state.branch === 'all' || card.getAttribute('data-branch') === state.branch;
+      card.classList.toggle('is-hidden', !(okT && okB));
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#nodeList .branch-block'), function (block) {
+      var visible = block.querySelectorAll('.node:not(.is-hidden)').length > 0;
+      block.classList.toggle('is-off', !visible);
+    });
+    draw();
+  }
+
+  function renderMechanisms() {
+    var mechs = DATA.mechanisms || [];
+    if (!mechs.length) {
+      $('#mechGrid').innerHTML = '<p class="empty">这次没有单独的机制说明，先看下面的关键关系。</p>';
+    } else {
+      $('#mechGrid').innerHTML = mechs.map(function (m, i) {
+        var chain = (m.chain || []).map(function (id) {
+          var n = NODE_BY_ID[id];
+          return n ? '<button type="button" data-goto="' + esc(id) + '" data-scroll="1">' + esc(n.name) + '</button>' : '';
+        }).filter(Boolean).join('<span class="arrow">→</span>');
+        return '<div class="mech">' +
+          '<div class="mech-no">' + String(i + 1).padStart(2, '0') + '</div>' +
+          '<h4>' + esc(m.title) + '<span class="type-badge type-' + esc(m.type) + '">' + esc(m.type) + '</span></h4>' +
+          '<p>' + esc(m.body) + '</p>' +
+          (chain ? '<div class="chain">' + chain + '</div>' : '') +
+        '</div>';
+      }).join('');
+    }
+
+    $('#relGrid').innerHTML = EDGES.map(function (e) {
+      return '<div class="rel-item" data-goto="' + esc(e.s.id) + '" data-focus="' + esc(e.t.id) + '" data-scroll="1" role="button" tabindex="0">' +
+        '<div class="rel-top"><span class="rel-node">' + esc(e.s.name) + '</span><span class="rel-arrow">→</span><span class="rel-node">' + esc(e.t.name) + '</span><span class="rel-type t-' + esc(e.type) + '">' + esc(e.type) + '</span></div>' +
+        '<p>' + esc(e.text) + '</p>' +
+      '</div>';
+    }).join('');
+  }
+
+  function renderPath() {
+    var stages = (DATA.path || []).slice().sort(function (a, b) { return String(a.stage).localeCompare(String(b.stage)); });
+    $('#pathGrid').innerHTML = stages.map(function (s, i) {
+      var learn = (s.learn || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('');
+      var checks = (s.check || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('');
+      var last = i === stages.length - 1;
+      return '<div class="stage">' +
+        '<div class="stage-head"><span class="stage-no">STAGE ' + esc(String(s.stage).padStart(2, '0')) + (last ? ' · 分叉' : '') + '</span><span class="stage-time">' + esc(s.time || '') + '</span></div>' +
+        '<h4>' + esc(s.title) + '</h4>' +
+        '<p class="stage-goal">' + esc(s.goal || '') + '</p>' +
+        (learn ? '<div class="k-label">这一阶段要搞懂</div><ul>' + learn + '</ul>' : '') +
+        '<div class="do-box"><b>动手做</b>' + esc(s.do || '') + '</div>' +
+        (checks ? '<div class="check-box"><b>过关自测</b><ol>' + checks + '</ol></div>' : '') +
+      '</div>';
+    }).join('');
+
+    var skip = DATA.skip || [];
+    $('#skipList').innerHTML = skip.length ? skip.map(function (s) {
+      return '<li><b>' + esc(s.item) + '</b>　' + esc(s.reason) + '</li>';
+    }).join('') : '<li class="empty">没有特别要推迟的内容。</li>';
+
+    var qs = DATA.questions || [];
+    $('#qList').innerHTML = qs.length ? qs.map(function (q) { return '<li>' + esc(q) + '</li>'; }).join('') : '<li class="empty">这次范围之内的问题都已经有答案；遇到新的分叉再补一张地图。</li>';
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  力导向布局（确定性）
+   * ------------------------------------------------------------------ */
+  var seed = 20261223;
+  function rnd() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+
+  function layout() {
+    var n = NODES.length;
+    if (!n) return;
+    seed = 20261223;
+    var bcent = {};
+    BRANCHES.forEach(function (b, bi) {
+      var ang = BRANCHES.length > 1 ? (bi / BRANCHES.length) * Math.PI * 2 - Math.PI / 2 : 0;
+      var rad = BRANCHES.length > 1 ? 250 : 0;
+      bcent[b.id] = { x: Math.cos(ang) * rad + (rnd() - .5) * 50, y: Math.sin(ang) * rad * 0.82 + (rnd() - .5) * 50 };
+    });
+    NODES.forEach(function (nd) {
+      var c = bcent[nd.branch] || { x: 0, y: 0 };
+      nd.x = c.x + (rnd() - .5) * 190;
+      nd.y = c.y + (rnd() - .5) * 190;
+      nd.vx = 0; nd.vy = 0;
+    });
+
+    var ITER = 560, L = 108, REP = 24000, G = 0.018, C = 0.006;
+    if (n === 1) { NODES[0].x = 0; NODES[0].y = 0; return; }
+    for (var it = 0; it < ITER; it++) {
+      var a = 1 - it / ITER;
+      for (var i = 0; i < n; i++) {
+        for (var j = i + 1; j < n; j++) {
+          var A = NODES[i], B = NODES[j];
+          var dx = B.x - A.x, dy = B.y - A.y;
+          var d2 = dx * dx + dy * dy;
+          if (d2 < 4) { dx = (rnd() - .5) * 4; dy = (rnd() - .5) * 4; d2 = dx * dx + dy * dy + 1; }
+          var d = Math.sqrt(d2);
+          var f = REP / d2;
+          var ux = dx / d, uy = dy / d;
+          A.vx -= ux * f * a; A.vy -= uy * f * a;
+          B.vx += ux * f * a; B.vy += uy * f * a;
+        }
+      }
+      EDGES.forEach(function (e) {
+        var dx2 = e.t.x - e.s.x, dy2 = e.t.y - e.s.y;
+        var d3 = Math.sqrt(dx2 * dx2 + dy2 * dy2) || 1;
+        var f2 = (d3 - L) * 0.02 * a;
+        var ux2 = dx2 / d3, uy2 = dy2 / d3;
+        e.s.vx += ux2 * f2; e.s.vy += uy2 * f2;
+        e.t.vx -= ux2 * f2; e.t.vy -= uy2 * f2;
+      });
+      for (var k = 0; k < n; k++) {
+        var nd = NODES[k];
+        var c2 = bcent[nd.branch] || { x: 0, y: 0 };
+        nd.vx += ((c2.x - nd.x) * G - nd.x * C) * a;
+        nd.vy += ((c2.y - nd.y) * G - nd.y * C) * a;
+        nd.vx *= 0.85; nd.vy *= 0.85;
+        nd.x += clamp(nd.vx, -30, 30);
+        nd.y += clamp(nd.vy, -30, 30);
+      }
+    }
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  关系图渲染
+   * ------------------------------------------------------------------ */
+  var cvs = $('#graph'), ctx = cvs.getContext('2d');
+  var W = 0, H = 0, DPR = 1;
+  var view = { k: 1, ox: 0, oy: 0 };
+  var fitK = 1;
+  var selectedId = null, hoverId = null;
+  var drag = null;
+
+  function fit() {
+    if (!W || !H || !NODES.length) return;
+    var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    NODES.forEach(function (n) {
+      minX = Math.min(minX, n.x); maxX = Math.max(maxX, n.x);
+      minY = Math.min(minY, n.y); maxY = Math.max(maxY, n.y);
+    });
+    var bw = Math.max(60, maxX - minX), bh = Math.max(60, maxY - minY);
+    var k = clamp(Math.min((W - 110) / bw, (H - 130) / bh), 0.35, 1.8);
+    view.k = k;
+    view.ox = W / 2 - ((minX + maxX) / 2) * k;
+    view.oy = H / 2 - ((minY + maxY) / 2) * k;
+    fitK = k;
+  }
+
+  function sx(n) { return view.ox + n.x * view.k; }
+  function sy(n) { return view.oy + n.y * view.k; }
+  function nodeR(n) {
+    var base = n.tier === '必学' ? 8 : (n.tier === '选学' ? 6.5 : 5.2);
+    return base * clamp(view.k, 0.85, 1.25) + Math.min(3, n.deg * 0.4);
+  }
+
+  function draw() {
+    if (!W || !H) return;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    if (!NODES.length) return;
+
+    var focus = hoverId || selectedId;
+    var tf = state.tier;
+
+    // ---- edges
+    EDGES.forEach(function (e) {
+      var x1 = sx(e.s), y1 = sy(e.s), x2 = sx(e.t), y2 = sy(e.t);
+      var active = focus && (e.s.id === focus || e.t.id === focus);
+      var dimmed = tf !== 'all' && (e.s.tier !== tf || e.t.tier !== tf);
+      var alpha = active ? 0.95 : (focus ? 0.1 : (dimmed ? 0.05 : 0.33));
+      var col = EDGE_COLORS[e.type] || '#7A857F';
+      var dx = x2 - x1, dy = y2 - y1, d = Math.sqrt(dx * dx + dy * dy) || 1;
+      var r1 = nodeR(e.s) + 2, r2 = nodeR(e.t) + 2;
+      if (d < r1 + r2 + 6) return;
+      var ax = x1 + dx / d * r1, ay = y1 + dy / d * r1;
+      var bx = x2 - dx / d * r2, by = y2 - dy / d * r2;
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = col;
+      ctx.lineWidth = active ? 2.2 : 1.1;
+      ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+      var ang = Math.atan2(dy, dx), ah = active ? 8 : 5.6;
+      ctx.beginPath();
+      ctx.moveTo(bx, by);
+      ctx.lineTo(bx - Math.cos(ang - 0.42) * ah, by - Math.sin(ang - 0.42) * ah);
+      ctx.lineTo(bx - Math.cos(ang + 0.42) * ah, by - Math.sin(ang + 0.42) * ah);
+      ctx.closePath(); ctx.fillStyle = col; ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+
+    // ---- nodes
+    NODES.forEach(function (n) {
+      var x = sx(n), y = sy(n), r = nodeR(n);
+      var dimmed = tf !== 'all' && n.tier !== tf;
+      var active = focus === n.id;
+      var near = focus && focus !== n.id && n.neighbors[focus];
+      ctx.globalAlpha = dimmed ? 0.16 : (focus && !active && !near ? 0.42 : 1);
+
+      if (n.id === selectedId) {
+        ctx.beginPath(); ctx.arc(x, y, r + 8, 0, Math.PI * 2);
+        ctx.fillStyle = nodeColor(n); ctx.globalAlpha *= 0.16; ctx.fill(); ctx.globalAlpha /= 0.16;
+      }
+      if (FRAGS_OF_NODE[n.id]) {
+        ctx.beginPath(); ctx.arc(x, y, r + 4.5, 0, Math.PI * 2);
+        ctx.strokeStyle = '#C98A22'; ctx.lineWidth = 1.4; ctx.setLineDash([2.5, 2.5]); ctx.stroke(); ctx.setLineDash([]);
+      }
+      if (n.tier === '后置') ctx.globalAlpha *= 0.72;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = nodeColor(n); ctx.fill();
+      ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(252,250,245,.96)'; ctx.stroke();
+      if (n.tier === '必学') {
+        ctx.beginPath(); ctx.arc(x, y, Math.max(1.6, r * 0.34), 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(252,250,245,.9)'; ctx.fill();
+      }
+      if (active) {
+        ctx.beginPath(); ctx.arc(x, y, r + 3.5, 0, Math.PI * 2);
+        ctx.strokeStyle = nodeColor(n); ctx.lineWidth = 1.4; ctx.globalAlpha = 0.5; ctx.stroke();
+      }
+    });
+    ctx.globalAlpha = 1;
+
+    // ---- labels（按优先级做简单避让）
+    var font = '500 11.5px ' + SANS;
+    ctx.font = font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    var placed = [];
+    var order = NODES.slice().sort(function (a, b) {
+      function prio(n) {
+        return (n.id === focus ? 100 : 0) + (FRAGS_OF_NODE[n.id] ? 40 : 0) + (n.tier === '必学' ? 24 : n.tier === '选学' ? 10 : 0) + n.deg;
+      }
+      return prio(b) - prio(a);
+    });
+    order.forEach(function (n) {
+      var dimmed = tf !== 'all' && n.tier !== tf;
+      if (dimmed) return;
+      var x = sx(n), y = sy(n), r = nodeR(n);
+      var w = ctx.measureText(n.name).width;
+      var ly = y + r + 13;
+      var rect = { x: x - w / 2 - 5, y: ly - 8, w: w + 10, h: 16 };
+      var hot = n.id === focus || FRAGS_OF_NODE[n.id] || n.tier === '必学';
+      var hit = placed.some(function (p) {
+        return !(rect.x + rect.w < p.x || rect.x > p.x + p.w || rect.y + rect.h < p.y || rect.y > p.y + p.h);
+      });
+      if (hit && !hot) return;
+      placed.push(rect);
+      ctx.globalAlpha = 1;
+      ctx.lineWidth = 3.2; ctx.strokeStyle = 'rgba(250,248,242,.94)';
+      ctx.strokeText(n.name, x, ly);
+      ctx.fillStyle = n.id === focus ? '#0B3D35' : (hot ? '#1B2723' : '#55635D');
+      ctx.fillText(n.name, x, ly);
+    });
+    ctx.globalAlpha = 1;
+  }
+
+  function resize() {
+    var prevW = W, prevH = H;
+    var rect = cvs.parentElement.getBoundingClientRect();
+    W = Math.max(10, rect.width); H = Math.max(10, rect.height);
+    DPR = Math.min(2, window.devicePixelRatio || 1);
+    cvs.width = Math.round(W * DPR); cvs.height = Math.round(H * DPR);
+    if (!resize._done) { fit(); resize._done = true; }
+    else if (prevW && prevH) {
+      // 窗口尺寸变化时，保持原先画面中心对应的世界坐标不动
+      var wcx = (prevW / 2 - view.ox) / view.k, wcy = (prevH / 2 - view.oy) / view.k;
+      view.ox = W / 2 - wcx * view.k; view.oy = H / 2 - wcy * view.k;
+    }
+    draw();
+  }
+
+  function toLocal(e) {
+    var r = cvs.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+  function hitTest(px, py) {
+    for (var i = NODES.length - 1; i >= 0; i--) {
+      var n = NODES[i];
+      var dx = px - sx(n), dy = py - sy(n), r = nodeR(n) + 6;
+      if (dx * dx + dy * dy <= r * r) return n;
+    }
+    return null;
+  }
+
+  var tooltip = $('#tooltip');
+  function showTooltip(n, e) {
+    if (!n) { tooltip.classList.remove('is-on'); return; }
+    var p = toLocal(e);
+    tooltip.textContent = n.name + ' · ' + n.tier + ' · ' + branchName(n.branch);
+    tooltip.style.left = p.x + 'px';
+    tooltip.style.top = (p.y - 6) + 'px';
+    tooltip.classList.add('is-on');
+  }
+
+  cvs.addEventListener('pointerdown', function (e) {
+    var p = toLocal(e);
+    var n = hitTest(p.x, p.y);
+    try { cvs.setPointerCapture(e.pointerId); } catch (err) {}
+    drag = { node: n, lastX: e.clientX, lastY: e.clientY, startX: e.clientX, startY: e.clientY, moved: false };
+    cvs.classList.add('is-grabbing');
+    showTooltip(null);
+  });
+  cvs.addEventListener('pointermove', function (e) {
+    if (drag) {
+      var dx = e.clientX - drag.lastX, dy = e.clientY - drag.lastY;
+      if (Math.abs(e.clientX - drag.startX) + Math.abs(e.clientY - drag.startY) > 4) drag.moved = true;
+      if (drag.node) {
+        drag.node.x += dx / view.k; drag.node.y += dy / view.k;
+        draw();
+      } else {
+        view.ox += dx; view.oy += dy;
+        draw();
+      }
+      drag.lastX = e.clientX; drag.lastY = e.clientY;
+      return;
+    }
+    var p = toLocal(e);
+    var n = hitTest(p.x, p.y);
+    if ((n ? n.id : null) !== hoverId) {
+      hoverId = n ? n.id : null;
+      cvs.style.cursor = n ? 'pointer' : 'grab';
+      draw();
+    }
+    showTooltip(n, e);
+  });
+  function endDrag(e) {
+    if (!drag) return;
+    var d = drag; drag = null;
+    cvs.classList.remove('is-grabbing');
+    if (!d.moved) {
+      if (d.node) selectNode(d.node.id);
+      else if (selectedId) selectNode(null);
+    } else if (d.node) {
+      d.node.x = clamp(d.node.x, -2000, 2000); d.node.y = clamp(d.node.y, -2000, 2000);
+    }
+    try { cvs.releasePointerCapture(e.pointerId); } catch (err) {}
+  }
+  cvs.addEventListener('pointerup', endDrag);
+  cvs.addEventListener('pointercancel', function () { drag = null; cvs.classList.remove('is-grabbing'); });
+  cvs.addEventListener('pointerleave', function () { if (!drag) { hoverId = null; showTooltip(null); draw(); } });
+  cvs.addEventListener('wheel', function (e) {
+    e.preventDefault();
+    var p = toLocal(e);
+    var factor = Math.exp(-e.deltaY * 0.0014);
+    var k2 = clamp(view.k * factor, fitK * 0.45, fitK * 4.5);
+    var wx = (p.x - view.ox) / view.k, wy = (p.y - view.oy) / view.k;
+    view.k = k2;
+    view.ox = p.x - wx * k2; view.oy = p.y - wy * k2;
+    draw();
+  }, { passive: false });
+  cvs.addEventListener('dblclick', function (e) {
+    if (!hitTest(toLocal(e).x, toLocal(e).y)) { fit(); draw(); }
+  });
+  $('#resetView').addEventListener('click', function () { fit(); draw(); });
+  window.addEventListener('resize', function () { setTimeout(resize, 60); });
+
+  /* ------------------------------------------------------------------ *
+   *  侧栏详情与选中态
+   * ------------------------------------------------------------------ */
+  var side = $('#side');
+  var SIDE_DEFAULT =
+    '<div class="k">读图方式</div>' +
+    '<p class="side-lead">这张图就是「全局地图」：颜色是分支，圆越大越要先学，虚线琥珀圈是你提到过的词。</p>' +
+    '<ul class="guide">' +
+      '<li>点任意概念 → 这里显示它是什么、为什么重要、容易错在哪、怎么自测</li>' +
+      '<li>滚轮缩放，拖背景平移，拖节点可挪位置，双击空白复位</li>' +
+      '<li>聚焦某个概念时，只有与它直接相关的关系会亮起</li>' +
+    '</ul>' +
+    '<div class="k">先抓住这几个必学概念</div>' +
+    '<div class="start-chips" id="startChips"></div>';
+
+  function renderSideDefault() {
+    side.innerHTML = SIDE_DEFAULT;
+    var must = NODES.filter(function (n) { return n.tier === '必学'; });
+    $('#startChips', side).innerHTML = (must.length ? must : NODES).map(function (n) {
+      return '<button type="button" data-goto="' + esc(n.id) + '">' + esc(n.name) + '</button>';
+    }).join('');
+  }
+
+  function renderSide() {
+    if (!selectedId || !NODE_BY_ID[selectedId]) { renderSideDefault(); return; }
+    var n = NODE_BY_ID[selectedId];
+    var rels = EDGES.filter(function (e) { return e.s.id === n.id || e.t.id === n.id; });
+    var relHTML = rels.length ? rels.map(function (e) {
+      var out = e.s.id === n.id;
+      var other = out ? e.t : e.s;
+      return '<button type="button" class="rel" data-goto="' + esc(other.id) + '">' +
+        '<span class="rel-top"><span class="rel-type t-' + esc(e.type) + '">' + esc(e.type) + '</span>' +
+        '<span>' + (out ? '→ ' : '← ') + esc(other.name) + '</span></span>' +
+        '<span class="rel-text">' + esc(e.text) + '</span></button>';
+    }).join('') : '<p class="empty">这个节点还没有连线。</p>';
+
+    var frags = FRAGS_OF_NODE[n.id] || [];
+    var fragHTML = frags.map(function (f) {
+      return '<div class="side-frag"><b>你提到过：</b>「' + esc(f.text) + '」 · ' + esc(f.status) + '<br>' + esc(f.note || '') + '</div>';
+    }).join('');
+
+    side.innerHTML =
+      '<button type="button" class="side-back" id="sideBack">← 返回读图说明</button>' +
+      '<div class="side-head"><span class="pill pill-branch" style="background:' + esc(nodeColor(n)) + '">' + esc(branchName(n.branch)) + '</span><span class="pill pill-' + esc(n.tier) + '">' + esc(n.tier) + '</span></div>' +
+      '<h3 class="side-name">' + esc(n.name) + '</h3>' +
+      (n.en ? '<div class="side-en">' + esc(n.en) + '</div>' : '') +
+      fragHTML +
+      '<div class="k">一句话是什么</div><p class="side-block def">' + esc(n.def) + '</p>' +
+      '<div class="k">为什么重要</div><p class="side-block">' + esc(n.why) + '</p>' +
+      (n.myth ? '<div class="k">容易误解</div><p class="side-myth">' + esc(n.myth) + '</p>' : '') +
+      (n.check ? '<div class="k">自测</div><p class="side-check">' + esc(n.check) + '</p>' : '') +
+      '<div class="k">与它直接相连的概念（' + rels.length + '）</div>' + relHTML;
+
+    $('#sideBack', side).addEventListener('click', function () { selectNode(null); });
+  }
+
+  function selectNode(id, shouldScroll) {
+    selectedId = id && NODE_BY_ID[id] ? id : null;
+    Array.prototype.forEach.call(document.querySelectorAll('#nodeList .node'), function (card) {
+      card.classList.toggle('is-active', card.getAttribute('data-id') === selectedId);
+    });
+    renderSide();
+    draw();
+    if (shouldScroll) {
+      $('#mapCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  事件委托
+   * ------------------------------------------------------------------ */
+  document.addEventListener('click', function (e) {
+    var chip = e.target.closest('#filters .fchip');
+    if (chip) {
+      var f = chip.getAttribute('data-filter');
+      state[f] = chip.getAttribute('data-value');
+      applyFilters();
+      return;
+    }
+    var gotoEl = e.target.closest('[data-goto]');
+    if (gotoEl) {
+      if (gotoEl.closest('#nodeList')) e.preventDefault();
+      var id = gotoEl.getAttribute('data-goto');
+      var focus = gotoEl.getAttribute('data-focus');
+      selectNode(focus || id, gotoEl.getAttribute('data-scroll') === '1');
+      if (focus) {
+        // 高亮整条关系：hover 目标节点让连线亮起
+        hoverId = focus;
+        draw();
+        setTimeout(function () { if (!drag) { hoverId = null; draw(); } }, 1600);
+      }
+      return;
+    }
+    var card = e.target.closest('#nodeList .node');
+    if (card && !e.target.closest('a')) {
+      selectNode(card.getAttribute('data-id'), true);
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var el = e.target.closest && e.target.closest('[data-goto], .node');
+    if (!el) return;
+    e.preventDefault();
+    el.click();
+  });
+
+  /* ------------------------------------------------------------------ *
+   *  启动
+   * ------------------------------------------------------------------ */
+  function scrollSpy() {
+    var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+    var secs = ['layer1', 'layer2', 'layer3', 'layer4'].map(function (id) { return document.getElementById(id); });
+    function update() {
+      var y = window.scrollY + 120, current = 'layer1';
+      secs.forEach(function (s) { if (s && s.offsetTop <= y) current = s.id; });
+      links.forEach(function (a) { a.classList.toggle('is-active', a.getAttribute('data-sec') === current); });
+    }
+    window.addEventListener('scroll', update, { passive: true });
+    update();
+  }
+
+  renderHero();
+  renderBranches();
+  renderFragments();
+  renderList();
+  renderMechanisms();
+  renderPath();
+  layout();
+  renderSideDefault();
+  resize();
+  requestAnimationFrame(function () { fit(); draw(); });
+  window.addEventListener('load', function () { fit(); draw(); });
+  scrollSpy();
+})();
+</script>
+</body>
+</html>

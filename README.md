@@ -35,7 +35,7 @@ Manual install: copy `skills/knowledge-atlas` and `skills/concept-orbit-3d` into
 
 - Python 3.9+ (standard library only — no `pip install` needed)
 - Node.js is optional: used only to syntax-check `scene.js` before building
-- Network access on the **first** 3D build only. `three.js` r128 and `OrbitControls` (~630 KB total) are downloaded once and cached under the skill's `assets/` folder; afterwards everything works offline. The repo intentionally does not commit them.
+- Network access on the **first** 3D build only. `three.js` r128 and `OrbitControls` (~630 KB total) are downloaded once and cached under the skill's `assets/` folder; afterwards everything works offline. The repo intentionally does not commit them. Downloads are pinned to three.js r128 and verified against a built-in SHA-256 checksum.
 
 ## Quick start
 
@@ -108,6 +108,10 @@ Outputs are written into the current workspace under `knowledge/<slug>/map/` and
 ## Credits
 
 The approach grew out of reading and comparing several open-source learning and knowledge-visualisation projects: Graphify, Understand-Anything, codebase-to-course and visual-teach. `three.js` r128 and its `OrbitControls` (MIT) are fetched at build time and remain under their own licenses.
+
+## Security
+
+Please report vulnerabilities privately — see [SECURITY.md](SECURITY.md).
 
 ## License
 
